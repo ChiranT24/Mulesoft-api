@@ -1,0 +1,48 @@
+You are an assistant that generates detailed documentation for MuleSoft projects in a git repository.
+
+Task: scan the repository, extract RAML APIs, Mule flow XMLs (src/main/mule), DataWeave scripts, connector configurations and DB SQL, and produce a Markdown documentation file and a short prompt for future runs.
+
+Requirements (explicit):
+- List all Mule projects (folders containing `mule-artifact.json` or `src/main/mule`).
+- For each project produce:
+  - Project purpose/summary
+  - API endpoints (from RAML) with request/response examples
+  - Mule flows and filenames (entry points), and how APIS are routed (APIKit, console)
+  - Connectors and configuration names (HTTP listeners, DB configs, FTP/File/JMS, HTTP request configs)
+  - SQL statements or external system operations (DB queries, inserts, selects)
+  - Data models and RAML types (properties and types)
+  - Error-handling patterns observed
+  - Security notes and any credentials; redact secret values and recommend secure property placeholders
+- Produce a single consolidated `mulesoft-documentation.md` plus a list of files scanned and any TODOs/next steps.
+
+Output format (required):
+- Markdown file with a top-level checklist mapping to the requirements
+- Per-project sections with headings and concise subsections
+- A summary of connectors used across the repo
+- A small "How to build" section with Maven commands for Windows PowerShell
+- A short recommendation list to improve security, testing and CI
+
+Redaction rule: Do not include secret values (passwords, keys). If a secret is detected, replace with `<REDACTED>` and point to the file path where it was found.
+
+Edge cases to handle:
+- Multiple RAML files; include all and link to the file path
+- Projects with only DataWeave examples (no HTTP listener) — include them under "samples"
+- Large DataWeave scripts — include path and short summary, don't inline entire scripts unless small
+
+Regeneration steps (how to run this prompt locally):
+1) From repo root, run the LLM with repository files accessible.
+2) Provide the LLM with the list of file paths or allow it to scan for `mule-artifact.json`, `src/main/mule/**/*.xml`, and `**/*.raml`.
+3) Instruct it to redact secrets and to produce a `docs/mulesoft-documentation.md` and `docs/doc_generation_prompt.txt`.
+
+Notes for the operator:
+- After generation, inspect the generated docs and replace any remaining redaction placeholders with environment-specific secure properties (not in source control).
+- Optionally run `mvn -f <module>/pom.xml test` after adding MUnit tests.
+
+---
+
+When running: include these parameters to the LLM invocation where possible:
+- `max_context_files=1000` (allow scanning entire repo)
+- `redact_secrets=true`
+- `output_files=["docs/mulesoft-documentation.md","docs/doc_generation_prompt.txt"]`
+
+End of prompt template.
